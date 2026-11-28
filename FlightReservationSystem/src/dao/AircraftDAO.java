@@ -22,7 +22,7 @@ import java.util.List;
  * Manages fleet information which includes aircraft details and capacity.
  */
 public class AircraftDAO {
-    private DatabaseManager dbManager;
+    private final DatabaseManager dbManager;
 
     /**
      * Initializes the AircraftDAO with a database connection manager.

@@ -29,8 +29,8 @@ import java.text.NumberFormat;
  * Provides a user interface for adding, updating, and deleting the flight records.
  * Displays the flight schedule in a table format with editable fields and aircraft selection.
  */
-public class FlightManagementPanel extends BasePane {
-    private MainController controller;
+public class FlightManagementPanel extends BasePanel {
+    private final MainController controller;
 
     private TextField flightNumberField;
     private TextField originField;
@@ -70,14 +70,58 @@ public class FlightManagementPanel extends BasePane {
         flightNumberField = new TextField();
         flightNumberField.setPromptText("Flight Number");
 
+        // Add filtering for flight number field
+        flightNumberField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    flightNumberField.setText(filtered);
+                    flightNumberField.positionCaret(filtered.length());
+                }
+            }
+        });
+
         originField = new TextField();
         originField.setPromptText("Origin");
+
+        // Add filtering for origin field
+        originField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    originField.setText(filtered);
+                    originField.positionCaret(filtered.length());
+                }
+            }
+        });
 
         destinationField = new TextField();
         destinationField.setPromptText("Destination");
 
+        // Add filtering for destination field
+        destinationField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    destinationField.setText(filtered);
+                    destinationField.positionCaret(filtered.length());
+                }
+            }
+        });
+
         airlineField = new TextField();
         airlineField.setPromptText("Airline");
+
+        // Add filtering for airline field
+        airlineField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    airlineField.setText(filtered);
+                    airlineField.positionCaret(filtered.length());
+                }
+            }
+        });
 
         departureDateField = new TextField();
         departureDateField.setPromptText("Departure Date (YYYY-MM-DD HH:MM)");
@@ -87,9 +131,19 @@ public class FlightManagementPanel extends BasePane {
 
         totalSeatsField = new TextField();
         totalSeatsField.setPromptText("Total Seats");
+        totalSeatsField.setEditable(false);
+        totalSeatsField.setStyle("-fx-background-color: #e0e0e0;");
 
         priceField = new TextField();
         priceField.setPromptText("Price");
+
+        priceField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.isEmpty()) {
+                if (!newValue.matches("\\d*(\\.\\d{0,2})?")) {
+                    priceField.setText(oldValue);
+                }
+            }
+        });
 
         // Create aircraft dropdown
         ObservableList<Aircraft> aircraftList = FXCollections.observableArrayList();
@@ -97,7 +151,7 @@ public class FlightManagementPanel extends BasePane {
         aircraftComboBox.setPromptText("Select Aircraft");
 
         // Set converter for aircraft combo box
-        aircraftComboBox.setConverter(new javafx.util.StringConverter<Aircraft>() {
+        aircraftComboBox.setConverter(new javafx.util.StringConverter<>() {
             @Override
             public String toString(Aircraft aircraft) {
                 if (aircraft == null) return "";
@@ -110,7 +164,7 @@ public class FlightManagementPanel extends BasePane {
             }
         });
 
-        aircraftComboBox.setButtonCell(new ListCell<Aircraft>() {
+        aircraftComboBox.setButtonCell(new ListCell<>() {
             @Override
             protected void updateItem(Aircraft item, boolean empty) {
                 super.updateItem(item, empty);
@@ -181,7 +235,7 @@ public class FlightManagementPanel extends BasePane {
         TableColumn<Flight, Double> priceColumn = new TableColumn<>("Price");
         priceColumn.setCellValueFactory(cellData -> cellData.getValue().priceProperty().asObject());
 
-        priceColumn.setCellFactory(column -> new TableCell<Flight, Double>() {
+        priceColumn.setCellFactory(column -> new TableCell<>() {
             private final NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance();
 
             @Override
@@ -250,15 +304,7 @@ public class FlightManagementPanel extends BasePane {
         VBox inputBox = new VBox(10);
         inputBox.getChildren().addAll(inputPanel, buttonBox);
 
-        // Results panel
-        ScrollPane scrollPane = new ScrollPane(flightTable);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(300);
-
-        VBox resultsBox = new VBox(10);
-        resultsBox.getChildren().add(scrollPane);
-
-        getChildren().addAll(inputBox, resultsBox);
+        getChildren().addAll(inputBox, flightTable);
     }
 
     /**
@@ -286,20 +332,18 @@ public class FlightManagementPanel extends BasePane {
         });
 
         // Format the price field when the value changes
-        priceField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                try {
-                    double value = Double.parseDouble(newValue);
+        priceField.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            try {
+                double value = Double.parseDouble(priceField.getText());
 
-                    java.text.DecimalFormat df = new java.text.DecimalFormat("0.00");
-                    String formatted = df.format(value);
+                java.text.DecimalFormat df = new java.text.DecimalFormat("0.00");
+                String formatted = df.format(value);
 
-                    if (!formatted.equals(priceField.getText())) {
-                        priceField.setText(formatted);
-                    }
-                } catch (NumberFormatException e) {
-                    // If the price is not a valid number, keep as is
+                if (!formatted.equals(priceField.getText())) {
+                    priceField.setText(formatted);
                 }
+            } catch (NumberFormatException e) {
+                // If the price is not a valid number, keep as is
             }
         });
     }

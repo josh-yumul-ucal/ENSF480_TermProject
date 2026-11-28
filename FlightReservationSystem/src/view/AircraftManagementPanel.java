@@ -24,8 +24,8 @@ import java.util.List;
  * User interface view component for adding, updating and deleting aircraft records.
  * Displays aircraft in a table format with editable fields.
  */
-public class AircraftManagementPanel extends BasePane {
-    private MainController controller;
+public class AircraftManagementPanel extends BasePanel {
+    private final MainController controller;
 
     private TextField aircraftNameField;
     private TextField modelField;
@@ -59,11 +59,46 @@ public class AircraftManagementPanel extends BasePane {
         aircraftNameField = new TextField();
         aircraftNameField.setPromptText("Aircraft Name");
 
+        // Add filtering for aircraft name field
+        aircraftNameField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    aircraftNameField.setText(filtered);
+                    aircraftNameField.positionCaret(filtered.length());
+                }
+            }
+        });
+
         modelField = new TextField();
         modelField.setPromptText("Model");
 
+        // Add filtering for model field
+        modelField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    modelField.setText(filtered);
+                    modelField.positionCaret(filtered.length());
+                }
+            }
+        });
+
         capacityField = new TextField();
         capacityField.setPromptText("Capacity");
+
+        capacityField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.isEmpty()) {
+                try {
+                    int seats = Integer.parseInt(newValue);
+                    if (seats <= 0) {
+                        capacityField.setText(oldValue);
+                    }
+                } catch (NumberFormatException e) {
+                    capacityField.setText(oldValue);
+                }
+            }
+        });
 
         addButton = new Button("Add Aircraft");
         updateButton = new Button("Update Aircraft");
@@ -117,15 +152,7 @@ public class AircraftManagementPanel extends BasePane {
         VBox inputBox = new VBox(10);
         inputBox.getChildren().addAll(inputPanel, buttonBox);
 
-        // Results panel
-        ScrollPane scrollPane = new ScrollPane(aircraftTable);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(300);
-
-        VBox resultsBox = new VBox(10);
-        resultsBox.getChildren().add(scrollPane);
-
-        getChildren().addAll(inputBox, resultsBox);
+        getChildren().addAll(inputBox, aircraftTable);
     }
 
     /**

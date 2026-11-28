@@ -22,24 +22,20 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import java.util.List;
 import java.util.Date;
-import java.util.Random;
 import java.text.SimpleDateFormat;
 import java.text.NumberFormat;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 
 /**
  * View component for reservation management.
  * Provides a user interface for viewing, adding, updating, and deleting the reservations.
  * Displays the reservation information in a table format with booking information.
  */
-public class ReservationManagementPanel extends BasePane {
-    private MainController controller;
+public class ReservationManagementPanel extends BasePanel {
+    private final MainController controller;
     private User currentUser;
-    private Random random = new Random();
 
     private ComboBox<User> customerIdComboBox;
     private ComboBox<Flight> flightComboBox;
@@ -287,6 +283,19 @@ public class ReservationManagementPanel extends BasePane {
         inputPanel.add(new Label("Seats:"), 0, 3);
         inputPanel.add(seatsField, 1, 3);
 
+        seatsField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.isEmpty()) {
+                try {
+                    int seats = Integer.parseInt(newValue);
+                    if (seats < 0) {
+                        seatsField.setText(oldValue);
+                    }
+                } catch (NumberFormatException e) {
+                    seatsField.setText(oldValue);
+                }
+            }
+        });
+
         inputPanel.add(new Label("Amount ($):"), 0, 4);
         inputPanel.add(amountField, 1, 4);
         inputPanel.add(new Label("Payment Method:"), 2, 0);
@@ -308,15 +317,7 @@ public class ReservationManagementPanel extends BasePane {
         VBox inputBox = new VBox(10);
         inputBox.getChildren().addAll(inputPanel, buttonBox);
 
-        // Results panel
-        ScrollPane scrollPane = new ScrollPane(reservationTable);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(300);
-
-        VBox resultsBox = new VBox(10);
-        resultsBox.getChildren().add(scrollPane);
-
-        getChildren().addAll(inputBox, resultsBox);
+        getChildren().addAll(inputBox, reservationTable);
     }
 
     /**
@@ -462,8 +463,6 @@ public class ReservationManagementPanel extends BasePane {
 
             // Get the current date for comparison
             LocalDate currentDate = LocalDate.now();
-            int currentYear = currentDate.getYear() % 100; // Get last two digits
-            int currentMonth = currentDate.getMonthValue();
 
             // Check if the card is expired (assuming year 2000+)
             int fullYear = 2000 + year;
@@ -623,11 +622,7 @@ public class ReservationManagementPanel extends BasePane {
         }
 
         // Validate the CVV
-        if (!validateCvv(cvv)) {
-            return false;
-        }
-
-        return true;
+        return validateCvv(cvv);
     }
 
     /**
@@ -794,6 +789,14 @@ public class ReservationManagementPanel extends BasePane {
 
             // Calculate available seats (total - reserved)
             int availableSeats = selectedFlight.getTotalSeats() - reservedSeats;
+
+            // For updates, we need to account for the fact that we're changing a reservation
+            Reservation selectedReservation = reservationTable.getSelectionModel().getSelectedItem();
+            if (selectedReservation != null && selectedReservation.getFlightId() == selectedFlight.getFlightId()) {
+                // If updating an existing reservation on the same flight, subtract the old seat count
+                int currentSeatCount = selectedReservation.getNumberOfSeats();
+                availableSeats += currentSeatCount;
+            }
 
             // Check if we have enough seats
             if (requestedSeats > availableSeats) {

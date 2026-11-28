@@ -21,7 +21,7 @@ import java.util.List;
  * Handles authentication and account management.
  */
 public class UserService {
-    private UserDAO userDAO;
+    private final UserDAO userDAO;
 
     /**
      * Initializes the UserService using a database manager.

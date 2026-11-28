@@ -21,7 +21,7 @@ import java.util.List;
  * Handles flight scheduling and availability tracking.
  */
 public class FlightService {
-    private FlightDAO flightDAO;
+    private final FlightDAO flightDAO;
 
     /**
      * Initializes FlightService with a database manager.

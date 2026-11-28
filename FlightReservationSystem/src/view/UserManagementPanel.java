@@ -13,27 +13,31 @@ package view;
 
 import controller.MainController;
 import model.User;
+import model.UserRoles;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * View component for user management.
  * Provides a user interface for adding, updating, and deleting the user accounts.
  * Supports role-based access control with different permissions for each type of user.
  */
-public class UserManagementPanel extends BasePane {
-    private MainController controller;
+public class UserManagementPanel extends BasePanel {
+    private final MainController controller;
+    private User currentUser;
 
     private TextField usernameField;
     private PasswordField passwordField;
-    private ComboBox<String> roleComboBox; // Changed from TextField to ComboBox
+    private ComboBox<UserRoles> roleComboBox;
     private TextField firstNameField;
     private TextField lastNameField;
     private TextField emailField;
+    private ComboBox<String> statusComboBox;
     private Button addButton;
     private Button updateButton;
     private Button deleteButton;
@@ -63,27 +67,75 @@ public class UserManagementPanel extends BasePane {
         usernameField = new TextField();
         usernameField.setPromptText("Username");
 
+        // Add filtering for username field
+        usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    usernameField.setText(filtered);
+                    usernameField.positionCaret(filtered.length());
+                }
+            }
+        });
+
         passwordField = new PasswordField();
         passwordField.setPromptText("Password");
 
-        // Create role dropdown with predefined options
-        ObservableList<String> roles = FXCollections.observableArrayList(
-                "Customer",
-                "Flight Agent",
-                "System Administrator"
+        // Create the user role dropdown with UserRoles enum values
+        ObservableList<UserRoles> roles = FXCollections.observableArrayList(
+                UserRoles.CUSTOMER,
+                UserRoles.FLIGHT_AGENT,
+                UserRoles.SYSTEM_ADMINISTRATOR
         );
         roleComboBox = new ComboBox<>(roles);
         roleComboBox.setPromptText("Select Role");
-        roleComboBox.setValue("Customer"); // Default value
+        roleComboBox.setValue(UserRoles.CUSTOMER);
 
         firstNameField = new TextField();
         firstNameField.setPromptText("First Name");
 
+        // Add filtering for first name field
+        firstNameField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    firstNameField.setText(filtered);
+                    firstNameField.positionCaret(filtered.length());
+                }
+            }
+        });
+
         lastNameField = new TextField();
         lastNameField.setPromptText("Last Name");
 
+        // Add filtering for last name field
+        lastNameField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.equals(oldValue)) {
+                String filtered = filterText(newValue);
+                if (!filtered.equals(newValue)) {
+                    lastNameField.setText(filtered);
+                    lastNameField.positionCaret(filtered.length());
+                }
+            }
+        });
+
         emailField = new TextField();
         emailField.setPromptText("Email");
+
+        // Add email verification when field loses focus
+        emailField.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue) { // When focus is lost
+                if (!validateEmail(emailField.getText().trim())) {
+                    showAlert("Email Error", "Please enter a valid email address");
+                }
+            }
+        });
+
+        // Create status dropdown with "Active" and "Deleted" options
+        ObservableList<String> statuses = FXCollections.observableArrayList("Active", "Deleted");
+        statusComboBox = new ComboBox<>(statuses);
+        statusComboBox.setPromptText("Select Status");
+        statusComboBox.setValue("Active");
 
         addButton = new Button("Add User");
         updateButton = new Button("Update User");
@@ -110,8 +162,11 @@ public class UserManagementPanel extends BasePane {
         TableColumn<User, String> emailColumn = new TableColumn<>("Email");
         emailColumn.setCellValueFactory(cellData -> cellData.getValue().emailProperty());
 
+        TableColumn<User, String> statusColumn = new TableColumn<>("Status");
+        statusColumn.setCellValueFactory(cellData -> cellData.getValue().statusProperty());
+
         userTable.getColumns().addAll(usernameColumn, roleColumn, firstNameColumn,
-                lastNameColumn, emailColumn);
+                lastNameColumn, emailColumn, statusColumn);
         userTable.setItems(userData);
     }
 
@@ -147,21 +202,16 @@ public class UserManagementPanel extends BasePane {
         inputPanel.add(new Label("Email:"), 0, 5);
         inputPanel.add(emailField, 1, 5);
 
+        inputPanel.add(new Label("Status:"), 0, 6);
+        inputPanel.add(statusComboBox, 1, 6);
+
         HBox buttonBox = new HBox(10);
         buttonBox.getChildren().addAll(addButton, updateButton, deleteButton, clearButton, refreshButton);
 
         VBox inputBox = new VBox(10);
         inputBox.getChildren().addAll(inputPanel, buttonBox);
 
-        // Results panel
-        ScrollPane scrollPane = new ScrollPane(userTable);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(300);
-
-        VBox resultsBox = new VBox(10);
-        resultsBox.getChildren().add(scrollPane);
-
-        getChildren().addAll(inputBox, resultsBox);
+        getChildren().addAll(inputBox, userTable);
     }
 
     /**
@@ -180,6 +230,22 @@ public class UserManagementPanel extends BasePane {
                 loadUserData(newSelection);
             }
         });
+    }
+
+    /**
+     * Sets the current user for role-based access control.
+     * @param currentUser The currently authenticated user
+     */
+    public void setCurrentUser(User currentUser) {
+        this.currentUser = currentUser;
+
+        // If the current user is a Flight Agent, disable role selection for System Administrator
+        // to prevent the user from upgrading their role
+        if (currentUser != null && "Flight Agent".equals(currentUser.getRole())) {
+            roleComboBox.getItems().remove(UserRoles.SYSTEM_ADMINISTRATOR);
+        }
+
+        refreshUsers();
     }
 
     /**
@@ -226,7 +292,7 @@ public class UserManagementPanel extends BasePane {
 
     /**
      * Deletes a user account.
-     * Prompts user confirmation before proceeding with the deletion.
+     * Updates the user's status to "Deleted" instead of removing the record.
      */
     private void deleteUser() {
         User selected = userTable.getSelectionModel().getSelectedItem();
@@ -251,6 +317,18 @@ public class UserManagementPanel extends BasePane {
      */
     private void refreshUsers() {
         List<User> users = controller.getAllUsers();
+
+        // Filter out System Administrator users if current user is a Flight Agent
+        if (currentUser != null && "Flight Agent".equals(currentUser.getRole())) {
+            List<User> filteredUsers = new ArrayList<>();
+            for (User user : users) {
+                if (!"System Administrator".equals(user.getRole())) {
+                    filteredUsers.add(user);
+                }
+            }
+            users = filteredUsers;
+        }
+
         userData.clear();
         userData.addAll(users);
     }
@@ -263,24 +341,37 @@ public class UserManagementPanel extends BasePane {
     private User createUserFromInput() {
         String username = usernameField.getText().trim();
         String password = passwordField.getText().trim();
-        String role = roleComboBox.getValue(); // Get value from ComboBox
+        UserRoles userRole = roleComboBox.getValue();
         String firstName = firstNameField.getText().trim();
         String lastName = lastNameField.getText().trim();
         String email = emailField.getText().trim();
+        String status = statusComboBox.getValue();
 
-        if (username.isEmpty() || password.isEmpty() || role == null ||
+        if (username.isEmpty() || password.isEmpty() || userRole == null ||
                 firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()) {
             showAlert("Error", "Please fill in all required fields");
+            return null;
+        }
+
+        // Validate email
+        if (!validateEmail(email)) {
             return null;
         }
 
         User user = new User();
         user.setUsername(username);
         user.setPassword(password);
-        user.setRole(role); // Set from ComboBox value
+        user.setRole(userRole.getLabel());
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setEmail(email);
+
+        // Set the status for new users (default to Active)
+        if (status != null) {
+            user.setStatus(status);
+        } else {
+            user.setStatus("Active");
+        }
 
         return user;
     }
@@ -292,11 +383,27 @@ public class UserManagementPanel extends BasePane {
      */
     private void loadUserData(User user) {
         usernameField.setText(user.getUsername());
-        passwordField.clear(); // Don't show password
-        roleComboBox.setValue(user.getRole()); // Set value in ComboBox
+        passwordField.setText(user.getPassword());
+
+        // Convert the user role string back to enum value
+        try {
+            UserRoles userRole = UserRoles.valueOf(user.getRole().toUpperCase());
+            roleComboBox.setValue(userRole);
+        } catch (IllegalArgumentException e) {
+            // If the role from database doesn't match our enum, default to Customer
+            roleComboBox.setValue(UserRoles.CUSTOMER);
+        }
+
         firstNameField.setText(user.getFirstName());
         lastNameField.setText(user.getLastName());
         emailField.setText(user.getEmail());
+
+        // Set the status in the combobox
+        if (user.getStatus() != null) {
+            statusComboBox.setValue(user.getStatus());
+        } else {
+            statusComboBox.setValue("Active");
+        }
     }
 
     /**
@@ -306,9 +413,10 @@ public class UserManagementPanel extends BasePane {
     private void clearInputFields() {
         usernameField.clear();
         passwordField.clear();
-        roleComboBox.setValue("Customer"); // Reset to default
+        roleComboBox.setValue(UserRoles.CUSTOMER);
         firstNameField.clear();
         lastNameField.clear();
         emailField.clear();
+        statusComboBox.setValue("Active");
     }
 }

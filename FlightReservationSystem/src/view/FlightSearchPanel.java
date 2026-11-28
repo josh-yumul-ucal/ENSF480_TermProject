@@ -27,8 +27,8 @@ import java.text.NumberFormat;
  * Provides a user interface for searching flights using origin, destination, date and airline criteria.
  * Displays the search results in a table format with flight information.
  */
-public class FlightSearchPanel extends BasePane {
-    private MainController controller;
+public class FlightSearchPanel extends BasePanel {
+    private final MainController controller;
     private TextField originField;
     private TextField destinationField;
     private TextField airlineField;
@@ -161,7 +161,7 @@ public class FlightSearchPanel extends BasePane {
         TableColumn<Flight, Double> priceColumn = new TableColumn<>("Price");
         priceColumn.setCellValueFactory(cellData -> cellData.getValue().priceProperty().asObject());
 
-        priceColumn.setCellFactory(column -> new TableCell<Flight, Double>() {
+        priceColumn.setCellFactory(column -> new TableCell<>() {
             private final NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance();
 
             @Override
@@ -199,15 +199,7 @@ public class FlightSearchPanel extends BasePane {
                 searchButton
         );
 
-        // Table panel
-        ScrollPane tableScrollPane = new ScrollPane(flightTable);
-        tableScrollPane.setFitToWidth(true);
-        tableScrollPane.setPrefHeight(400);
-
-        VBox resultsBox = new VBox(10);
-        resultsBox.getChildren().add(tableScrollPane);
-
-        getChildren().addAll(searchPanel, resultsBox);
+        getChildren().addAll(searchPanel, flightTable);
     }
 
     /**

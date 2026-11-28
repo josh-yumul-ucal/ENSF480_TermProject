@@ -23,7 +23,7 @@ import java.util.List;
  * Supports the functionality for search and maintains flight availability.
  */
 public class FlightDAO {
-    private DatabaseManager dbManager;
+    private final DatabaseManager dbManager;
 
     /**
      * Initializes the FlightDAO with a database connection manager.

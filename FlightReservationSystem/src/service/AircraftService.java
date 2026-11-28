@@ -21,7 +21,7 @@ import java.util.List;
  * Handles business logic related to fleet information and aircraft management.
  */
 public class AircraftService {
-    private AircraftDAO aircraftDAO;
+    private final AircraftDAO aircraftDAO;
 
     /**
      * Initializes the AircraftService using a database manager.

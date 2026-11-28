@@ -31,9 +31,9 @@ public class MainView extends BorderPane {
     private UserManagementPanel userManagementPanel;
     private PromotionPanel promotionPanel;
 
-    private MainController controller;
-    private User currentUser;
-    private Stage primaryStage;
+    private final MainController controller;
+    private final User currentUser;
+    private final Stage primaryStage;
 
     /**
      * Initializes the main application view with controller and user data.
@@ -64,6 +64,7 @@ public class MainView extends BorderPane {
 
         // Set current user for reservation panel
         reservationManagementPanel.setCurrentUser(currentUser);
+        userManagementPanel.setCurrentUser(currentUser);
         promotionPanel.setCurrentUser(currentUser);
 
         tabPane = new TabPane();
@@ -72,10 +73,14 @@ public class MainView extends BorderPane {
         tabPane.getTabs().add(new Tab("Flight Search", flightSearchPanel));
         tabPane.getTabs().add(new Tab("Reservation Management", reservationManagementPanel));
 
-        // Add role-specific tabs
-        if (currentUser.getRole().equals("System Administrator")) {
+        // Add role specific tabs
+        String userRole = currentUser.getRole();
+        if ("System Administrator".equals(userRole)) {
             tabPane.getTabs().add(new Tab("Flight Management", flightManagementPanel));
             tabPane.getTabs().add(new Tab("Aircraft Management", aircraftManagementPanel));
+            tabPane.getTabs().add(new Tab("User Management", userManagementPanel));
+        } else if ("Flight Agent".equals(userRole)) {
+            // Flight agents can access user management but only for customer and flight agent roles
             tabPane.getTabs().add(new Tab("User Management", userManagementPanel));
         }
 
@@ -95,9 +100,7 @@ public class MainView extends BorderPane {
     private void setupLayout() {
         // Create logout button
         Button logoutButton = new Button("Log Out");
-        logoutButton.setOnAction(e -> {
-            controller.showLogin(primaryStage);
-        });
+        logoutButton.setOnAction(e -> controller.showLogin(primaryStage));
 
         // Create top pane with a logout button
         HBox topPane = new HBox(10);
@@ -118,5 +121,6 @@ public class MainView extends BorderPane {
         primaryStage.setTitle("Flight Reservation System - " + currentUser.getRole() + " (" + currentUser.getUsername() + ")");
         primaryStage.setScene(new javafx.scene.Scene(this, 1200, 700));
         primaryStage.show();
+        primaryStage.centerOnScreen();
     }
 }

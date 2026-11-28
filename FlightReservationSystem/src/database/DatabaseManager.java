@@ -26,15 +26,15 @@ public class DatabaseManager {
 
     /**
      * Initializes database connection.
-     * @throws ClassNotFoundException If SQLite JDBC driver is not found
      */
     private DatabaseManager() {
-        /** Throw an exception if the sqlite JDBC driver does not exist */
+        // Catch the ClassNotFoundException if the sqlite JDBC driver does not exist
         try {
             Class.forName("org.sqlite.JDBC");
             initializeDatabase();
         } catch (ClassNotFoundException e) {
             e.printStackTrace();
+            System.exit(0);
         }
     }
 
@@ -77,7 +77,8 @@ public class DatabaseManager {
                     role TEXT NOT NULL,
                     first_name TEXT NOT NULL,
                     last_name TEXT NOT NULL,
-                    email TEXT NOT NULL
+                    email TEXT NOT NULL,
+                    status TEXT DEFAULT 'Active' NOT NULL
                 )
                 """;
 
@@ -149,7 +150,7 @@ public class DatabaseManager {
             String checkAdminUser = "SELECT COUNT(*) FROM users WHERE username = 'admin'";
             try (var rs = stmt.executeQuery(checkAdminUser)) {
                 if (rs.next() && rs.getInt(1) == 0) {
-                    String insertAdminUser = "INSERT INTO users VALUES (1,'admin','admin123','System Administrator','Joe','Dirt','joe@soil.com')";
+                    String insertAdminUser = "INSERT INTO users VALUES (1,'admin','admin123','System Administrator','Joe','Dirt','joe@soil.com','Active')";
                     stmt.execute(insertAdminUser);
                 }
             }

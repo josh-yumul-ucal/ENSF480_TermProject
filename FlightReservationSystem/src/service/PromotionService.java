@@ -21,7 +21,7 @@ import java.util.List;
  * Handles the business logic related to promotional announcements.
  */
 public class PromotionService {
-    private PromotionDAO promotionDAO;
+    private final PromotionDAO promotionDAO;
 
     /**
      * Initializes the PromotionService using a database manager.

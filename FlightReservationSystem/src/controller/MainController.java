@@ -26,12 +26,12 @@ import java.util.List;
  * for all application logic and data manipulation.
  */
 public class MainController {
-    private DatabaseManager dbManager;
-    private FlightService flightService;
-    private ReservationService reservationService;
-    private UserService userService;
-    private AircraftService aircraftService;
-    private PromotionService promotionService;
+    private final DatabaseManager dbManager;
+    private final FlightService flightService;
+    private final ReservationService reservationService;
+    private final UserService userService;
+    private final AircraftService aircraftService;
+    private final PromotionService promotionService;
 
     private MainView mainView;
 
@@ -227,7 +227,7 @@ public class MainController {
 
     /**
      * Deletes a user account from the database.
-     * This operation removes all associated user data and can not be undone.
+     * This operation changes the user's status to "Deleted" but does not remove the record.
      * @param id The unique identifier of the user to delete
      * @return true if user deletion was successful, false otherwise
      */

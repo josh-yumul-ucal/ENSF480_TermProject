@@ -22,7 +22,7 @@ import java.util.List;
  * Manages promotion news records including creation, removal, and modification.
  */
 public class PromotionDAO {
-    private DatabaseManager dbManager;
+    private final DatabaseManager dbManager;
 
     /**
      * Initializes the PromotionDAO with a database connection manager.

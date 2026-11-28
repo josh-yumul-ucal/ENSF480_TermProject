@@ -21,7 +21,7 @@ import java.util.List;
  * Handles reservation management including retrieval and booking management.
  */
 public class ReservationService {
-    private ReservationDAO reservationDAO;
+    private final ReservationDAO reservationDAO;
 
     /**
      * Initializes the ReservationService using a database manager.

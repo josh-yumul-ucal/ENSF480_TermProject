@@ -12,7 +12,6 @@
 package model;
 
 import javafx.beans.property.*;
-import java.util.Date;
 
 /**
  * Model class that represents an aircraft in the airline fleet.

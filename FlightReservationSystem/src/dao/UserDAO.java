@@ -22,7 +22,7 @@ import java.util.List;
  * Handles authentication, user retrieval, and account management.
  */
 public class UserDAO {
-    private DatabaseManager dbManager;
+    private final DatabaseManager dbManager;
 
     /**
      * Initializes the UserDAO with a database connection manager.
@@ -39,7 +39,7 @@ public class UserDAO {
      * @return User object if found, null otherwise
      */
     public User getUserByUsername(String username) {
-        String sql = "SELECT * FROM users WHERE username = ?";
+        String sql = "SELECT * FROM users WHERE username = ? AND status = 'Active'";
 
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -56,6 +56,7 @@ public class UserDAO {
                     user.setFirstName(rs.getString("first_name"));
                     user.setLastName(rs.getString("last_name"));
                     user.setEmail(rs.getString("email"));
+                    user.setStatus(rs.getString("status"));
                     return user;
                 }
             }
@@ -88,6 +89,7 @@ public class UserDAO {
                 user.setFirstName(rs.getString("first_name"));
                 user.setLastName(rs.getString("last_name"));
                 user.setEmail(rs.getString("email"));
+                user.setStatus(rs.getString("status"));
                 users.add(user);
             }
         } catch (SQLException e) {
@@ -103,7 +105,7 @@ public class UserDAO {
      * @return true if user creation was successful, false otherwise
      */
     public boolean addUser(User user) {
-        String sql = "INSERT INTO users (username, password, role, first_name, last_name, email) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (username, password, role, first_name, last_name, email, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -114,6 +116,7 @@ public class UserDAO {
             stmt.setString(4, user.getFirstName());
             stmt.setString(5, user.getLastName());
             stmt.setString(6, user.getEmail());
+            stmt.setString(7, user.getStatus() != null ? user.getStatus() : "Active");
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -129,7 +132,7 @@ public class UserDAO {
      * @return true if the user update was successful, false otherwise
      */
     public boolean updateUser(User user) {
-        String sql = "UPDATE users SET username = ?, password = ?, role = ?, first_name = ?, last_name = ?, email = ? WHERE user_id = ?";
+        String sql = "UPDATE users SET username = ?, password = ?, role = ?, first_name = ?, last_name = ?, email = ?, status = ? WHERE user_id = ?";
 
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -140,7 +143,8 @@ public class UserDAO {
             stmt.setString(4, user.getFirstName());
             stmt.setString(5, user.getLastName());
             stmt.setString(6, user.getEmail());
-            stmt.setInt(7, user.getUserId());
+            stmt.setString(7, user.getStatus() != null ? user.getStatus() : "Active");
+            stmt.setInt(8, user.getUserId());
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -150,12 +154,12 @@ public class UserDAO {
     }
 
     /**
-     * Deletes a user from the database.
+     * Deletes a user from the database by updating status to "Deleted".
      * @param id The unique identifier of the user to delete
-     * @return true if user deletion was successful, false otherwise
+     * @return true If the user was successfully changed to deleted, false otherwise
      */
     public boolean deleteUser(int id) {
-        String sql = "DELETE FROM users WHERE user_id = ?";
+        String sql = "UPDATE users SET status = 'Deleted' WHERE user_id = ?";
 
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {

@@ -13,21 +13,25 @@ package view;
 
 import controller.MainController;
 import model.User;
+import model.UserRoles;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
 /**
  * View component for login interface.
  * Provides the authentication functionality for users to access the application.
  * Manages user credentials and redirects to the appropriate main views based on role.
  */
-public class LoginPanel extends BasePane {
-    private MainController controller;
-    private Stage primaryStage;
+public class LoginPanel extends BasePanel {
+    private final MainController controller;
+    private final Stage primaryStage;
     private TextField usernameField;
     private PasswordField passwordField;
+    private ComboBox<UserRoles> roleComboBox;
     private Button loginButton;
     private Button cancelButton;
 
@@ -47,7 +51,7 @@ public class LoginPanel extends BasePane {
 
     /**
      * Initializes UI components for the login panel.
-     * Sets up the text fields, password fields, and buttons for authentication.
+     * Sets up the text fields, password fields, combo box, and buttons for authentication.
      */
     private void initializeComponents() {
         usernameField = new TextField();
@@ -55,6 +59,16 @@ public class LoginPanel extends BasePane {
 
         passwordField = new PasswordField();
         passwordField.setPromptText("Password");
+
+        // Create a Userroles dropdown
+        ObservableList<UserRoles> userRole = FXCollections.observableArrayList(
+                UserRoles.CUSTOMER,
+                UserRoles.FLIGHT_AGENT,
+                UserRoles.SYSTEM_ADMINISTRATOR
+        );
+        roleComboBox = new ComboBox<>(userRole);
+        roleComboBox.setPromptText("User Role");
+        roleComboBox.setValue(UserRoles.CUSTOMER);
 
         loginButton = new Button("Login");
         cancelButton = new Button("Cancel");
@@ -76,7 +90,7 @@ public class LoginPanel extends BasePane {
         grid.setVgap(10);
 
         // Add the title
-        Label titleLabel = new Label("ENSF480 Group 1 Flight Reservation System - Login");
+        Label titleLabel = new Label("ENSF480 Group 1 - Flight Reservation System Login");
         titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
         GridPane.setColumnSpan(titleLabel, 4);
         grid.add(titleLabel, 0, 0);
@@ -93,9 +107,15 @@ public class LoginPanel extends BasePane {
         grid.add(passwordField, 1, 2);
         GridPane.setColumnSpan(passwordField, 2);
 
+        // Add the user roles row
+        Label roleLabel = new Label("User Role:");
+        grid.add(roleLabel, 0, 3);
+        grid.add(roleComboBox, 1, 3);
+        GridPane.setColumnSpan(roleComboBox, 2);
+
         // Add the button row
-        grid.add(loginButton, 1,3);
-        grid.add(cancelButton, 3, 3);
+        grid.add(loginButton, 1, 4);
+        grid.add(cancelButton, 3, 4);
 
         getChildren().add(grid);
     }
@@ -114,24 +134,48 @@ public class LoginPanel extends BasePane {
      * Authenticates against database and displays the appropriate feedback messages.
      */
     private void performLogin() {
-        String username = usernameField.getText().trim();
+        String userName = usernameField.getText().trim();
         String password = passwordField.getText();
+        UserRoles userRole = roleComboBox.getValue();
 
-        if (username.isEmpty() || password.isEmpty()) {
-            showAlert("Login Error", "Please enter both username and password");
+        if (userName.isEmpty() || password.isEmpty() || userRole == null) {
+            showAlert("Login Error", "Please enter user name, password, and select a user role");
             return;
         }
 
-        // Authenticate user
-        User user = controller.getUserByUsername(username);
-        if (user != null && user.getPassword().equals(password)) {
+        // Authenticate user with role filtering
+        User user = authenticateUserWithRole(userName, password, userRole);
+        if (user != null) {
             showAlert("Success", "Login successful! Welcome " + user.getFirstName());
 
             // Switch to main application view
             controller.showMainApplication(user, primaryStage);
         } else {
-            showAlert("Login Error", "Invalid username or password");
+            showAlert("Login Error", "Invalid user name, password, or user role");
         }
+    }
+
+    /**
+     * Authenticates a user with role filtering.
+     * @param userName The user's user name
+     * @param password The user's password
+     * @param userRole The user's role
+     * @return User If authentication succeeds and the user role matches, null otherwise
+     */
+    private User authenticateUserWithRole(String userName, String password, UserRoles userRole) {
+        // Get users from database
+        var allUsers = controller.getAllUsers();
+
+        // Find the user with matching user name, password and user role
+        for (User user : allUsers) {
+            if (user.getUsername().equals(userName) &&
+                    user.getPassword().equals(password) &&
+                    user.getRole().equals(userRole.getLabel())) {
+                return user;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -139,7 +183,7 @@ public class LoginPanel extends BasePane {
      * Sets up the stage and shows login panel.
      */
     public void show() {
-        primaryStage.setTitle("ENSF480 Group 1 Flight Reservation System - Login");
+        primaryStage.setTitle("ENSF480 Group 1 - Flight Reservation System Login");
         primaryStage.setScene(new javafx.scene.Scene(this, 440, 250));
         primaryStage.show();
     }

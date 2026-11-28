@@ -23,7 +23,7 @@ import java.util.List;
  * booking information and seat availability tracking.
  */
 public class ReservationDAO {
-    private DatabaseManager dbManager;
+    private final DatabaseManager dbManager;
 
     /**
      * Initializes the ReservationDAO with a database connection manager.

@@ -27,8 +27,8 @@ import java.text.SimpleDateFormat;
  * View component for promotion news management.
  * Provides a user interface for viewing promotional news announcements.
  */
-public class PromotionPanel extends BasePane {
-    private MainController controller;
+public class PromotionPanel extends BasePanel {
+    private final MainController controller;
     private User currentUser;
     private boolean isEditable;
 
@@ -122,15 +122,7 @@ public class PromotionPanel extends BasePane {
         VBox inputBox = new VBox(10);
         inputBox.getChildren().addAll(inputPanel, buttonBox);
 
-        // Results panel
-        ScrollPane scrollPane = new ScrollPane(promotionTable);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(300);
-
-        VBox resultsBox = new VBox(10);
-        resultsBox.getChildren().add(scrollPane);
-
-        getChildren().addAll(inputBox, resultsBox);
+        getChildren().addAll(inputBox, promotionTable);
     }
 
     /**
