@@ -198,6 +198,9 @@ public class PromotionPanel extends BasePanel {
             if (controller.updatePromotion(promotion)) {
                 showAlert("Success", "Promotion updated successfully");
                 refreshPromotions();
+
+                // After the update, clear the input fields
+                clearInputFields();
             } else {
                 showAlert("Error", "Failed to update promotion");
             }

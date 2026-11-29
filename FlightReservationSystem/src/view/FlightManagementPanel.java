@@ -201,11 +201,39 @@ public class FlightManagementPanel extends BasePanel {
         TableColumn<Flight, String> airlineColumn = new TableColumn<>("Airline");
         airlineColumn.setCellValueFactory(cellData -> cellData.getValue().airlineProperty());
 
+        // Format departure time to show YYYY-MM-DD HH:MM
         TableColumn<Flight, Date> departureColumn = new TableColumn<>("Departure Time");
         departureColumn.setCellValueFactory(cellData -> cellData.getValue().departureTimeProperty());
+        departureColumn.setCellFactory(column -> new TableCell<Flight, Date>() {
+            private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
+            @Override
+            protected void updateItem(Date item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(dateFormat.format(item));
+                }
+            }
+        });
+
+        // Format arrival time to show YYYY-MM-DD HH:MM
         TableColumn<Flight, Date> arrivalColumn = new TableColumn<>("Arrival Time");
         arrivalColumn.setCellValueFactory(cellData -> cellData.getValue().arrivalTimeProperty());
+        arrivalColumn.setCellFactory(column -> new TableCell<Flight, Date>() {
+            private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+
+            @Override
+            protected void updateItem(Date item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(dateFormat.format(item));
+                }
+            }
+        });
 
         TableColumn<Flight, String> aircraftIdColumn = new TableColumn<>("Aircraft");
         aircraftIdColumn.setCellValueFactory(cellData -> {
@@ -392,6 +420,9 @@ public class FlightManagementPanel extends BasePanel {
             if (controller.updateFlight(flight)) {
                 showAlert("Success", "Flight updated successfully");
                 refreshFlights();
+
+                // After the update, clear the input fields
+                clearInputFields();
             } else {
                 showAlert("Error", "Failed to update flight");
             }

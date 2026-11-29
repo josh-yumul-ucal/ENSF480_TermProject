@@ -231,8 +231,22 @@ public class ReservationManagementPanel extends BasePanel {
             }
         });
 
+        // Format booking date to show YYYY-MM-DD HH:MM
         TableColumn<Reservation, Date> bookingDateColumn = new TableColumn<>("Booking Date");
         bookingDateColumn.setCellValueFactory(cellData -> cellData.getValue().bookingDateProperty());
+        bookingDateColumn.setCellFactory(column -> new TableCell<Reservation, Date>() {
+            private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+
+            @Override
+            protected void updateItem(Date item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(dateFormat.format(item));
+                }
+            }
+        });
 
         TableColumn<Reservation, Integer> seatsColumn = new TableColumn<>("Seats");
         seatsColumn.setCellValueFactory(cellData -> cellData.getValue().numberOfSeatsProperty().asObject());
@@ -589,6 +603,9 @@ public class ReservationManagementPanel extends BasePanel {
                 showAlert("Success", "Reservation updated successfully");
                 refreshReservations();
                 updateConfirmationButtonState();
+
+                // After the update, clear the input fields
+                clearInputFields();
             } else {
                 showAlert("Error", "Failed to update reservation");
             }

@@ -81,11 +81,39 @@ public class FlightSearchPanel extends BasePanel {
         TableColumn<Flight, String> destinationColumn = new TableColumn<>("Destination");
         destinationColumn.setCellValueFactory(cellData -> cellData.getValue().destinationProperty());
 
+        // Format departure time to show YYYY-MM-DD HH:MM
         TableColumn<Flight, Date> departureColumn = new TableColumn<>("Departure Time");
         departureColumn.setCellValueFactory(cellData -> cellData.getValue().departureTimeProperty());
+        departureColumn.setCellFactory(column -> new TableCell<Flight, Date>() {
+            private final java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm");
 
+            @Override
+            protected void updateItem(Date item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(dateFormat.format(item));
+                }
+            }
+        });
+
+        // Format arrival time to show YYYY-MM-DD HH:MM
         TableColumn<Flight, Date> arrivalColumn = new TableColumn<>("Arrival Time");
         arrivalColumn.setCellValueFactory(cellData -> cellData.getValue().arrivalTimeProperty());
+        arrivalColumn.setCellFactory(column -> new TableCell<Flight, Date>() {
+            private final java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm");
+
+            @Override
+            protected void updateItem(Date item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(dateFormat.format(item));
+                }
+            }
+        });
 
         TableColumn<Flight, String> durationColumn = new TableColumn<>("Flight Duration");
         durationColumn.setCellValueFactory(cellData -> {

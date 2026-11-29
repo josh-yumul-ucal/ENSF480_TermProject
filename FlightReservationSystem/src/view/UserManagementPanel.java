@@ -284,6 +284,9 @@ public class UserManagementPanel extends BasePanel {
             if (controller.updateUser(user)) {
                 showAlert("Success", "User updated successfully");
                 refreshUsers();
+
+                // After the update, clear the input fields
+                clearInputFields();
             } else {
                 showAlert("Error", "Failed to update user");
             }

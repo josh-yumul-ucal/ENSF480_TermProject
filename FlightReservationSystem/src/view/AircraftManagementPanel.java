@@ -209,6 +209,9 @@ public class AircraftManagementPanel extends BasePanel {
             if (controller.updateAircraft(aircraft)) {
                 showAlert("Success", "Aircraft updated successfully");
                 refreshAircraft();
+
+                // After the update, clear the input fields
+                clearInputFields();
             } else {
                 showAlert("Error", "Failed to update aircraft");
             }

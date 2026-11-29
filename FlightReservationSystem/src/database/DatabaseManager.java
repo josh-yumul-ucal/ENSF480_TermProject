@@ -21,7 +21,7 @@ import java.sql.Statement;
  * the database schema.
  */
 public class DatabaseManager {
-    private static final String URL = "jdbc:sqlite:flight_reservation.db";
+    private static final String URL = "jdbc:sqlite:flight_reservation.db?foreign_keys=on";
     private static DatabaseManager instance;
 
     /**
@@ -106,7 +106,7 @@ public class DatabaseManager {
                     available_seats INTEGER NOT NULL,
                     price REAL NOT NULL,
                     airline TEXT,
-                    FOREIGN KEY (aircraft_id) REFERENCES aircraft (aircraft_id)
+                    FOREIGN KEY (aircraft_id) REFERENCES aircraft (aircraft_id) ON DELETE CASCADE
                 )
                 """;
 
@@ -126,7 +126,7 @@ public class DatabaseManager {
                     expiry_date TEXT,
                     cvv TEXT,
                     FOREIGN KEY (customer_id) REFERENCES users (user_id),
-                    FOREIGN KEY (flight_id) REFERENCES flights (flight_id)
+                    FOREIGN KEY (flight_id) REFERENCES flights (flight_id) ON DELETE CASCADE
                 )
                 """;
 
