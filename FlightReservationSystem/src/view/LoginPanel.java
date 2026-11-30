@@ -15,6 +15,7 @@ import controller.MainController;
 import model.User;
 import model.UserRoles;
 import javafx.geometry.Insets;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
@@ -145,11 +146,15 @@ public class LoginPanel extends BasePanel {
 
         // Authenticate user with role filtering
         User user = authenticateUserWithRole(userName, password, userRole);
+
+        // Save the current user
+        controller.setCurrentUser(user);
+
         if (user != null) {
             showAlert("Success", "Login successful! Welcome " + user.getFirstName());
 
             // Switch to main application view
-            controller.showMainApplication(user, primaryStage);
+            controller.showMainApplication(primaryStage);
         } else {
             showAlert("Login Error", "Invalid user name, password, or user role");
         }
@@ -170,6 +175,7 @@ public class LoginPanel extends BasePanel {
         for (User user : allUsers) {
             if (user.getUsername().equals(userName) &&
                     user.getPassword().equals(password) &&
+                    user.getStatus().equals("Active") &&
                     user.getRole().equals(userRole.getLabel())) {
                 return user;
             }
@@ -184,7 +190,7 @@ public class LoginPanel extends BasePanel {
      */
     public void show() {
         primaryStage.setTitle("ENSF480 Group 1 - Flight Reservation System Login");
-        primaryStage.setScene(new javafx.scene.Scene(this, 440, 250));
+        primaryStage.setScene(new Scene(this, 440, 250));
         primaryStage.show();
     }
 }

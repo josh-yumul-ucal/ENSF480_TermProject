@@ -32,18 +32,15 @@ public class MainView extends BorderPane {
     private PromotionPanel promotionPanel;
 
     private final MainController controller;
-    private final User currentUser;
     private final Stage primaryStage;
 
     /**
      * Initializes the main application view with controller and user data.
      * @param controller The main application controller
-     * @param user The authenticated user object
      * @param primaryStage The primary JavaFX stage
      */
-    public MainView(MainController controller, User user, Stage primaryStage) {
+    public MainView(MainController controller, Stage primaryStage) {
         this.controller = controller;
-        this.currentUser = user;
         this.primaryStage = primaryStage;
         initializeComponents();
         setupLayout();
@@ -62,11 +59,6 @@ public class MainView extends BorderPane {
         userManagementPanel = new UserManagementPanel(controller);
         promotionPanel = new PromotionPanel(controller);
 
-        // Set current user for reservation panel
-        reservationManagementPanel.setCurrentUser(currentUser);
-        userManagementPanel.setCurrentUser(currentUser);
-        promotionPanel.setCurrentUser(currentUser);
-
         tabPane = new TabPane();
 
         // Add tabs common to all user roles
@@ -74,7 +66,7 @@ public class MainView extends BorderPane {
         tabPane.getTabs().add(new Tab("Reservation Management", reservationManagementPanel));
 
         // Add role specific tabs
-        String userRole = currentUser.getRole();
+        String userRole = controller.getCurrentUser().getRole();
         if ("System Administrator".equals(userRole)) {
             tabPane.getTabs().add(new Tab("Flight Management", flightManagementPanel));
             tabPane.getTabs().add(new Tab("Aircraft Management", aircraftManagementPanel));
@@ -118,7 +110,7 @@ public class MainView extends BorderPane {
      * Sets the stage title and shows the application window.
      */
     public void showView() {
-        primaryStage.setTitle("Flight Reservation System - " + currentUser.getRole() + " (" + currentUser.getUsername() + ")");
+        primaryStage.setTitle("Flight Reservation System - " + controller.getCurrentUser().getRole() + " (" + controller.getCurrentUser().getUsername() + ")");
         primaryStage.setScene(new javafx.scene.Scene(this, 1200, 700));
         primaryStage.show();
         primaryStage.centerOnScreen();

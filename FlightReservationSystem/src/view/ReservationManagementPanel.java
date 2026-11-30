@@ -35,7 +35,6 @@ import java.time.LocalDate;
  */
 public class ReservationManagementPanel extends BasePanel {
     private final MainController controller;
-    private User currentUser;
 
     private ComboBox<User> customerIdComboBox;
     private ComboBox<Flight> flightComboBox;
@@ -301,7 +300,7 @@ public class ReservationManagementPanel extends BasePanel {
             if (newValue != null && !newValue.isEmpty()) {
                 try {
                     int seats = Integer.parseInt(newValue);
-                    if (seats < 0) {
+                    if (seats <= 0) {
                         seatsField.setText(oldValue);
                     }
                 } catch (NumberFormatException e) {
@@ -524,15 +523,6 @@ public class ReservationManagementPanel extends BasePanel {
                 paymentMethodComboBox.getValue() != null;
 
         generateConfirmationButton.setDisable(!hasData);
-    }
-
-    /**
-     * Sets the current user for role-based filtering
-     * @param currentUser The currently logged in user
-     */
-    public void setCurrentUser(User currentUser) {
-        this.currentUser = currentUser;
-        refreshReservations();
     }
 
     /**
@@ -859,8 +849,8 @@ public class ReservationManagementPanel extends BasePanel {
         List<Reservation> reservations;
 
         // If current user is a customer, filter reservations by customer ID
-        if (currentUser != null && "Customer".equals(currentUser.getRole())) {
-            reservations = controller.getReservationsByCustomerId(currentUser.getUserId());
+        if (controller.getCurrentUser() != null && "Customer".equals(controller.getCurrentUser().getRole())) {
+            reservations = controller.getReservationsByCustomerId(controller.getCurrentUser().getUserId());
         } else {
             reservations = controller.getAllReservations();
         }
@@ -880,8 +870,8 @@ public class ReservationManagementPanel extends BasePanel {
         List<User> allUsers = controller.getAllUsers();
 
         // If current user is a customer, only show the current user in the dropdown
-        if (currentUser != null && "Customer".equals(currentUser.getRole())) {
-            userList.add(currentUser);
+        if (controller.getCurrentUser() != null && "Customer".equals(controller.getCurrentUser().getRole())) {
+            userList.add(controller.getCurrentUser());
         } else {
             userList.addAll(allUsers);
         }

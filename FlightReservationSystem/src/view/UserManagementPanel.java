@@ -29,7 +29,6 @@ import java.util.ArrayList;
  */
 public class UserManagementPanel extends BasePanel {
     private final MainController controller;
-    private User currentUser;
 
     private TextField usernameField;
     private PasswordField passwordField;
@@ -56,6 +55,13 @@ public class UserManagementPanel extends BasePanel {
         initializeComponents();
         setupLayout();
         setupEventHandlers();
+
+        // If the current user is a Flight Agent, disable role selection for System Administrator
+        // to prevent the user from upgrading their role
+        if (controller.getCurrentUser() != null && "Flight Agent".equals(controller.getCurrentUser().getRole())) {
+            roleComboBox.getItems().remove(UserRoles.SYSTEM_ADMINISTRATOR);
+        }
+
         refreshUsers();
     }
 
@@ -233,22 +239,6 @@ public class UserManagementPanel extends BasePanel {
     }
 
     /**
-     * Sets the current user for role-based access control.
-     * @param currentUser The currently authenticated user
-     */
-    public void setCurrentUser(User currentUser) {
-        this.currentUser = currentUser;
-
-        // If the current user is a Flight Agent, disable role selection for System Administrator
-        // to prevent the user from upgrading their role
-        if (currentUser != null && "Flight Agent".equals(currentUser.getRole())) {
-            roleComboBox.getItems().remove(UserRoles.SYSTEM_ADMINISTRATOR);
-        }
-
-        refreshUsers();
-    }
-
-    /**
      * Adds a new user account.
      * Validates the input and refreshes the table display after successful creation.
      */
@@ -322,7 +312,7 @@ public class UserManagementPanel extends BasePanel {
         List<User> users = controller.getAllUsers();
 
         // Filter out System Administrator users if current user is a Flight Agent
-        if (currentUser != null && "Flight Agent".equals(currentUser.getRole())) {
+        if (controller.getCurrentUser() != null && "Flight Agent".equals(controller.getCurrentUser().getRole())) {
             List<User> filteredUsers = new ArrayList<>();
             for (User user : users) {
                 if (!"System Administrator".equals(user.getRole())) {
@@ -390,7 +380,7 @@ public class UserManagementPanel extends BasePanel {
 
         // Convert the user role string back to enum value
         try {
-            UserRoles userRole = UserRoles.valueOf(user.getRole().toUpperCase());
+            UserRoles userRole = UserRoles.valueOf(user.getRole().toUpperCase().replaceAll("\\s+", "_"));
             roleComboBox.setValue(userRole);
         } catch (IllegalArgumentException e) {
             // If the role from database doesn't match our enum, default to Customer

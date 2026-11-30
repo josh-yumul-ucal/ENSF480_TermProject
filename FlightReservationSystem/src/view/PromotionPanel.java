@@ -29,7 +29,6 @@ import java.text.SimpleDateFormat;
  */
 public class PromotionPanel extends BasePanel {
     private final MainController controller;
-    private User currentUser;
     private boolean isEditable;
 
     private TextField dateField;
@@ -53,6 +52,12 @@ public class PromotionPanel extends BasePanel {
         setupLayout();
         setupEventHandlers();
         refreshPromotions();
+
+        isEditable = true;
+        if (controller.getCurrentUser() != null && "Customer".equals(controller.getCurrentUser().getRole())) {
+            isEditable = false;
+        };
+
         updateButtonState();
     }
 
@@ -141,16 +146,6 @@ public class PromotionPanel extends BasePanel {
                 loadPromotionData(newSelection);
             }
         });
-    }
-
-    /**
-     * Sets the user for role-based access control
-     * @param currentUser The current authenticated user
-     */
-    public void setCurrentUser(User currentUser) {
-        this.currentUser = currentUser;
-        isEditable = !"Customer".equals(currentUser.getRole());
-        updateButtonState();
     }
 
     /**

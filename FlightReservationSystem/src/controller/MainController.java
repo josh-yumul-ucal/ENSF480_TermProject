@@ -27,6 +27,8 @@ import java.util.List;
  */
 public class MainController {
     private final DatabaseManager dbManager;
+    private User currentUser;
+
     private final FlightService flightService;
     private final ReservationService reservationService;
     private final UserService userService;
@@ -41,6 +43,7 @@ public class MainController {
      */
     public MainController() {
         this.dbManager = DatabaseManager.getInstance();
+        this.currentUser = null;
         this.flightService = new FlightService(dbManager);
         this.reservationService = new ReservationService(dbManager);
         this.userService = new UserService(dbManager);
@@ -67,13 +70,26 @@ public class MainController {
     }
 
     /**
+     * Gets the user that is currently authenticated.
+     */
+    public User getCurrentUser() {
+        return this.currentUser;
+    }
+
+    /**
+     * Sets the authenticated user.
+     */
+    public void setCurrentUser(User user) {
+        this.currentUser = user;
+    }
+
+    /**
      * Displays the main application interface after successful authentication and
      * displays role-specific panels based on user permissions.
-     * @param user The authenticated User object with role information
      * @param primaryStage The primary stage of the JavaFX application
      */
-    public void showMainApplication(User user, Stage primaryStage) {
-        mainView = new MainView(this, user, primaryStage);
+    public void showMainApplication(Stage primaryStage) {
+        mainView = new MainView(this, primaryStage);
         mainView.showView();
     }
 
