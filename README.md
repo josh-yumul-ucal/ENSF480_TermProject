@@ -7,7 +7,7 @@
 - Mustafa Abeidi
 
 ## General information
-We will be using SQLite to handle the data storage
+We will be using SQLite to handle the data storage. All diagrams are [here](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=ENGO480_FinalProject_Diagrams.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1BQeJFm3j7tFn4tDPtcr1MDu9FSEOXpKx%26export%3Ddownload).
 
 Three User Roles/Abilities (subject to change):
 1. Customer
