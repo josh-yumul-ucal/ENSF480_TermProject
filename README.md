@@ -43,8 +43,10 @@ Note: Use an interface to define the flight viewer classes probably
 Probably use a Singleton pattern for each flight
 
 
-# How to run (Windows):
-Install JDK 21 or later and MinGW Make, with `java`, `javac`, and `mingw32-make` on your PATH. Place `sqlite-jdbc-3.53.4.0.jar` and the extracted `javafx-sdk-21.0.13` folder in `FlightReservationSystem/lib/`.
+## How to run (Windows):
+Install JDK 21 or later and MinGW Make, and have `java`, `javac`, and `mingw32-make` installed.
+ 
+ Place `sqlite-jdbc-3.53.4.0.jar` and `javafx-sdk-21.0.13` folder in `FlightReservationSystem/lib/`
 
 From the repo root, compile and run in PowerShell:
 ```powershell
