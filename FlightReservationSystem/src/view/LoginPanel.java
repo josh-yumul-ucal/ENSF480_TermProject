@@ -163,18 +163,13 @@ public class LoginPanel extends BasePanel {
      * @return User If authentication succeeds and the user role matches, null otherwise
      */
     private User authenticateUserWithRole(String userName, String password, UserRoles userRole) {
-        // Get users from database
-        var allUsers = controller.getAllUsers();
+        // Finds user
+        User user = controller.getUserByUsername(userName);
 
-        // Find the user with matching user name, password and user role
-        for (User user : allUsers) {
-            if (user.getUsername().equals(userName) &&
-                    user.getPassword().equals(password) &&
-                    user.getRole().equals(userRole.getLabel())) {
-                return user;
-            }
+        // Authenticates user's credentials
+        if (user != null && user.getPassword().equals(password) && user.getRole().equals(userRole.getLabel())) {
+            return user;
         }
-
         return null;
     }
 
