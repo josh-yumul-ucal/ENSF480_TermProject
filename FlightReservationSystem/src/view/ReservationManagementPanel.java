@@ -546,14 +546,14 @@ public class ReservationManagementPanel extends BasePanel {
         }
 
         Reservation reservation = createReservationFromInput();
+        User currentUser = controller.getCurrentUser();
         if (reservation != null) {
             if (currentUser != null && ("Flight Agent".equals(currentUser.getRole()) ||
                     "System Administrator".equals(currentUser.getRole()))) {
                 for (User customer : controller.getAllUsers()) {
-                    if (customer.getUserId() == reservation.getCustomerId() && "Deleted".equals(customer.getStatus()) &&
-                            !confirmAction("Warning: " + customer.getFirstName() + " " + customer.getLastName() +
-                                    " has a deleted account. Booking for deleted users is not recommended.\n" +
-                                    "Do you want to create this reservation anyway?")) {
+                    if (customer.getUserId() == reservation.getCustomerId() && "Deleted".equals(customer.getStatus())) {
+                        showAlert("Warning", customer.getFirstName() + " " + customer.getLastName() +
+                                " has a deleted account. A reservation cannot be booked for this user.");
                         return;
                     }
                 }
