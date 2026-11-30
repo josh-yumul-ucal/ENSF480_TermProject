@@ -43,23 +43,12 @@ Note: Use an interface to define the flight viewer classes probably
 Probably use a Singleton pattern for each flight
 
 
-# How to run:
-Check that Maven and Java 17 or later is installed on your machine, the proceeding terminal commands should return information on your Maven and JDK installations. 
-```powershell
-mvn --version
-java --version
-javac --version
-```
+# How to run (Windows):
+Install JDK 21 or later and MinGW Make, with `java`, `javac`, and `mingw32-make` on your PATH. Place `sqlite-jdbc-3.53.4.0.jar` and the extracted `javafx-sdk-21.0.13` folder in `FlightReservationSystem/lib/`.
 
-Compile and run the project.
+From the repo root, compile and run in PowerShell:
 ```powershell
-mvn clean compile
-mvn javafx:run
+cd FlightReservationSystem
+mingw32-make
+.\run.ps1
 ```
-
-Alternatively, compile and run in the same line
-```powershell
-mvn compile javafx:run
-```
-
-I'm not sure if this is how it works on MacOS (sorry Tyler)
