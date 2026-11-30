@@ -389,13 +389,8 @@ public class UserManagementPanel extends BasePanel {
         passwordField.setText(user.getPassword());
 
         // Convert the user role string back to enum value
-        try {
-            UserRoles userRole = UserRoles.valueOf(user.getRole().toUpperCase());
-            roleComboBox.setValue(userRole);
-        } catch (IllegalArgumentException e) {
-            // If the role from database doesn't match our enum, default to Customer
-            roleComboBox.setValue(UserRoles.CUSTOMER);
-        }
+        UserRoles userRole = UserRoles.fromLabel(user.getRole());
+        roleComboBox.setValue(userRole != null ? userRole : UserRoles.CUSTOMER);
 
         firstNameField.setText(user.getFirstName());
         lastNameField.setText(user.getLastName());

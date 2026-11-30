@@ -33,4 +33,13 @@ public enum UserRoles {
     public String toString() {
         return label;
     }
+
+    public static UserRoles fromLabel(String label){
+      for (UserRoles role : values()){
+        if (role.label.equals(label)){
+          return role;
+        }
+      }
+      return null;
+    }
 }

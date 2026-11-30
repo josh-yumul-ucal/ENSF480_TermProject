@@ -1,0 +1,1 @@
+java -cp "lib/sqlite-jdbc-3.53.4.0.jar;out/production/FlightReservationSystem" --module-path lib/javafx-sdk-21.0.13/lib --add-modules javafx.controls main.FlightReservationApp
