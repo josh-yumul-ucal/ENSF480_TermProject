@@ -1,65 +1,55 @@
-# Github Repo for ENSF 480 Term Project
+# ENSF 480 Term Project
 
-## Members: 
+## Members
+
 - Josh Yumul
 - Tyler Birkbeck
 - Li Tan
 - Mustafa Abeidi
 
-## General information
-We will be using SQLite to handle the data storage. All diagrams are [here](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=ENGO480_FinalProject_Diagrams.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1BQeJFm3j7tFn4tDPtcr1MDu9FSEOXpKx%26export%3Ddownload).
+## About the project
 
-Three User Roles/Abilities (subject to change):
-1. Customer
-    - Search flights
-    - Make/cancel bookings 
-    - view reservations
-2. Flight Agent
-    - Manage customer data
-    - Modify reservations
-    - View flight schedules 
-3. System Administrator
-    - Add/remove flights
-    - Manage routes and aircraft
-    - Update schedules
+A Java desktop app for our ENSF 480 term project. It uses JavaFX for the interface and SQLite to store flights, users, reservations, aircraft, and promotions.
 
-- Need to create an overarching schedule that controls when flights happen ()
+You can search flights by origin, destination, date, and airline. Bookings include seat availability checks, credit card details, and a confirmation report.
 
-- Simulate payments? 
+## User roles
 
-# Classes
-## Boundary Classes: one for each actor/use-case pair
-<u>Customer</u>
-- bookFlight -> addCustomerToManifest
-- viewAllFlights -> [method that queries the database and returns all future flights, maybe filter by flights that start closest to customer]
-- viewCustomerFlights -> [method that queries database and returns all flights that contains the customer's unique ID]
-- searchFlights -> [create a generalized method that can query the database and returns the ones with the tags the customer requests] (probably a facade pattern to obfuscate we add a bunch of subsystems for the search bar)
+- **Customer:** Search flights, book or change their own reservations, cancel bookings, and view promotions.
+- **Flight Agent:** Manage customer accounts and reservations, search flights, and manage promotions.
+- **System Administrator:** Manage flights, aircraft, users, reservations, and promotions.
 
-Note: Use an interface to define the flight viewer classes probably
+## How it's organized
 
-<u>System Admin</u>
-- manageAircrafts == add/remove aircrafts from airport hangar table
+The code is in `FlightReservationSystem/src/`:
 
-Probably use a Singleton pattern for each flight
+- `main`: Starts the app.
+- `view`: JavaFX screens and panels.
+- `controller`: Connects the screens to the services through `MainController`.
+- `service`: Handles app operations.
+- `dao`: Reads and writes data in SQLite.
+- `database`: Sets up the database and shares its connection through `DatabaseManager`.
+- `model`: Holds the user, flight, aircraft, reservation, and promotion data.
 
+The app follows MVC, with a Facade in `MainController` and a Singleton in `DatabaseManager`.
 
-# How to run:
-Check that Maven and Java 17 or later is installed on your machine, the proceeding terminal commands should return information on your Maven and JDK installations. 
+## How to run (Windows)
+
+Install JDK 21 or later and Make. Make sure `java`, `javac`, and `make` are on your PATH.
+ 
+Put `sqlite-jdbc-3.53.4.0.jar` and the `javafx-sdk-21.0.13` folder in `FlightReservationSystem/lib/`.
+
+From the repo root, run these commands in PowerShell:
+
 ```powershell
-mvn --version
-java --version
-javac --version
+cd FlightReservationSystem
+make
+.\run.ps1
 ```
 
-Compile and run the project.
-```powershell
-mvn clean compile
-mvn javafx:run
-```
+On the first run, the app sets up `flight_reservation.db` and creates a default admin account:
 
-Alternatively, compile and run in the same line
-```powershell
-mvn compile javafx:run
-```
+- Username: `admin`
+- Password: `admin123`
+- Role: `System Administrator`
 
-I'm not sure if this is how it works on MacOS (sorry Tyler)

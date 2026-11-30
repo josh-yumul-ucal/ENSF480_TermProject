@@ -7,12 +7,17 @@ OUT = out/production/FlightReservationSystem
 COURSE = ENSF480
 GROUP = 1
 
-all:
-	# Compile the main application source file which will compile all supporting files
-	javac -cp $(SQLITE):$(JAVAFX) -sourcepath $(SOURCE) -d $(OUT) --module-path $(JAVAFX) --add-modules javafx.controls $(SOURCE)/main/FlightReservationApp.java
+ifeq ($(OS),Windows_NT)
+  SEP = ;
+else
+  SEP = :
+endif
 
-run:	all
-	java -cp $(SQLITE):$(JAVAFX):$(OUT) --module-path $(JAVAFX) --add-modules javafx.controls main.FlightReservationApp
+all:
+	javac -cp "$(SQLITE)" -sourcepath $(SOURCE) -d $(OUT) --module-path $(JAVAFX) --add-modules javafx.controls $(SOURCE)/main/FlightReservationApp.java
+
+run: all
+	java -cp "$(SQLITE)$(SEP)$(OUT)" --module-path $(JAVAFX) --add-modules javafx.controls main.FlightReservationApp
 
 zip:	all
 	# Create zip files containing source and class files for submission
